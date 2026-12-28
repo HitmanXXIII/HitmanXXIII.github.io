@@ -1,0 +1,10 @@
+{
+  "name": "Dungeonbound RPG",
+  "short_name": "Dungeonbound",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#11131b",
+  "theme_color": "#171923",
+  "description": "Offline-capable dungeon RPG prototype",
+  "icons": []
+}

@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#171923">
+<meta name="description" content="A free, offline-capable pixel dungeon RPG prototype.">
+<link rel="manifest" href="manifest.json">
+<title>Dungeonbound — Prototype</title>
+<style>
+:root{--bg:#11131b;--panel:#1b2030;--panel2:#252c40;--ink:#edf0f7;--muted:#aab2c5;--gold:#e7bd67;--green:#80d6a1;--red:#ef8585;--blue:#8ebcff}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(#11131b,#171b28);color:var(--ink);font:15px system-ui,-apple-system,sans-serif}
+header{padding:14px 16px;border-bottom:1px solid #343b50;display:flex;justify-content:space-between;align-items:center;gap:8px;position:sticky;top:0;background:#151925ed;z-index:5}
+h1{font-size:19px;margin:0;letter-spacing:.5px}small,.muted{color:var(--muted)}main{max-width:900px;margin:auto;padding:12px;display:grid;gap:12px}
+.panel{background:var(--panel);border:1px solid #343b50;border-radius:12px;padding:13px;box-shadow:0 5px 18px #0003}
+h2{font-size:16px;margin:0 0 10px;color:var(--gold)}h3{font-size:14px;margin:0 0 7px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.stat{background:var(--panel2);padding:8px;border-radius:8px;text-align:center}.stat b{display:block;font-size:17px}.stat span{font-size:11px;color:var(--muted)}
+button,select{background:#343d57;color:var(--ink);border:1px solid #53617f;border-radius:8px;padding:10px 12px;font:inherit}button{cursor:pointer}button:disabled{opacity:.38;cursor:not-allowed}button.primary{background:#765c2e;border-color:#c69d51}button.danger{background:#63343b;border-color:#9b5960}button.good{background:#285640;border-color:#478663}.actions{display:flex;gap:7px;flex-wrap:wrap}.actions button{flex:1;min-width:110px}
+#scene{min-height:132px;background:#10131c;border:1px solid #3a4157;border-radius:10px;padding:12px;display:grid;place-items:center;text-align:center}
+.pixel{font-family:monospace;font-size:46px;line-height:1.2;filter:drop-shadow(2px 2px 0 #000)}
+.bar{height:9px;background:#34394a;border-radius:9px;overflow:hidden;margin:5px 0 9px}.bar>i{display:block;height:100%;background:var(--green);width:50%}.bar.enemy>i{background:var(--red)}
+.log{max-height:155px;overflow:auto;font-size:13px;line-height:1.5;color:#c9d0df}.log div{border-bottom:1px solid #2b3142;padding:3px 0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.item{background:var(--panel2);border-radius:8px;padding:9px;margin:5px 0;font-size:13px}.item strong{color:var(--gold)}.tag{display:inline-block;padding:2px 6px;border-radius:5px;background:#3a4258;color:#dce5ff;font-size:11px;margin:2px}
+.hidden{display:none!important}.notice{padding:9px;background:#28364a;border-radius:8px;color:#c9ddff;font-size:12px}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:8px 12px 24px}
+@media(min-width:700px){main{grid-template-columns:1.1fr .9fr}.wide{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<header><h1>⚔ DUNGEONBOUND</h1><span class="tag">V1 TEST BUILD · OFFLINE</span></header>
+<main>
+<section class="panel">
+ <div class="row between"><h2>Hero</h2><span id="saveState" class="tag">Local save ready</span></div>
+ <div id="heroStats" class="stats"></div>
+ <div class="row between" style="margin-top:10px"><span id="xpText" class="muted"></span><span id="classText" class="tag"></span></div>
+ <div class="bar"><i id="xpBar"></i></div>
+ <div class="row between"><h2>Dungeon</h2><span id="floorLabel" class="tag">Floor 1 / 100</span></div>
+ <div id="scene"><div><div class="pixel" id="sceneIcon">🏰</div><b id="sceneTitle">The Forgotten Gate</b><div class="muted" id="sceneDesc">Choose a floor and enter the dungeon.</div></div></div>
+ <div id="enemyArea" class="hidden" style="margin-top:10px">
+  <div class="row between"><b id="enemyName">Enemy</b><span id="enemyHpText" class="muted"></span></div>
+  <div class="bar enemy"><i id="enemyHpBar"></i></div>
+ </div>
+ <div class="actions" style="margin-top:10px">
+  <button class="primary" id="enterBtn">Enter floor</button>
+  <button id="attackBtn" disabled>Attack</button>
+  <button id="abilityBtn" disabled>Use ability</button>
+  <button id="exploreBtn" disabled>Explore</button>
+  <button class="good" id="exitBtn" disabled>Exit dungeon</button>
+ </div>
+ <div class="notice" style="margin-top:10px">Prototype rules: turn-based combat, one boss per floor, keep exploring after the boss, and leave to bank cleared-floor progress. Death resets the run but preserves cleared floors and vaulted weapons.</div>
+</section>
+<section class="panel">
+ <h2>Progression & loadout</h2>
+ <div class="grid2">
+  <div><h3>Ability points</h3><div id="apText">0</div></div>
+  <div><h3>Weapon vault</h3><div id="vaultText">0 / 1</div></div>
+ </div>
+ <div class="item"><b>Equipped weapon</b><div id="weaponText">Rusty Blade</div></div>
+ <div class="row"><label for="floorSelect">Choose cleared floor</label><select id="floorSelect"></select></div>
+ <h3 style="margin-top:12px">Unlocked abilities</h3><div id="abilityList"></div>
+ <h3 style="margin-top:12px">Weapon vault</h3><div id="vaultList"></div>
+ <div class="row"><select id="vaultSelect"><option value="0">Select vaulted weapon</option></select></div><div class="actions"><button id="depositBtn">Deposit equipped weapon</button><button id="retrieveBtn">Retrieve selected</button></div>
+ <div class="muted" style="font-size:11px;margin-top:8px">Vault protects only weapons deliberately deposited. Other inventory is not protected.</div>
+</section>
+<section class="panel wide">
+ <div class="row between"><h2>Run inventory</h2><button id="newRunBtn" class="danger">Abandon run</button></div>
+ <div id="inventory"></div>
+</section>
+<section class="panel wide">
+ <div class="row between"><h2>Adventure log</h2><button id="resetBtn">Reset all data</button></div>
+ <div id="log" class="log"></div>
+</section>
+</main>
+<footer>Dungeonbound is an original prototype inspired by broad roguelite dungeon-RPG conventions. Progress is saved on this device. Cloud sync is not included in this first test build.</footer>
+<script>
+const $=id=>document.getElementById(id);
+const ABILITIES=[
+ {id:"heavy",name:"Heavy Strike",type:"Active",desc:"Deal 160% weapon damage.",cost:1},
+ {id:"guard",name:"Iron Guard",type:"Active",desc:"Restore 18% of max HP.",cost:1},
+ {id:"focus",name:"Focused Edge",type:"Passive",desc:"Increase attack damage.",cost:1},
+ {id:"vital",name:"Vitality",type:"Passive",desc:"Increase maximum health.",cost:1},
+ {id:"scavenge",name:"Scavenger",type:"Passive",desc:"Slightly improve equipment finds.",cost:1},
+ {id:"spark",name:"Arc Spark",type:"Active",desc:"Deal 120% weapon damage and ignore some armour.",cost:1},
+ {id:"fortune",name:"Fortune",type:"Passive",desc:"Improve critical chance.",cost:1},
+ {id:"second",name:"Second Wind",type:"Passive",desc:"Recover a little health after victory.",cost:1}
+];
+const classes={Warrior:{str:3,dex:1,int:0,vit:3,emoji:"🛡️"},Rogue:{str:1,dex:3,int:1,vit:1,emoji:"🗡️"},Mage:{str:0,dex:1,int:3,vit:1,emoji:"🔮"}};
+const weaponNames=["Cracked Sword","Hunter's Dirk","Oak Staff","Iron Sabre","Moonsteel Blade","Emberfang","Gravecleaver","Starfall Edge"];
+const rarities=["Common","Uncommon","Rare","Epic","Legendary"];
+const rarityWeight=[58,25,11,5,1];
+let state;
+const fresh=()=>({version:1,className:null,level:1,xp:0,ap:0,hp:100,maxHp:100,base:{str:0,dex:0,int:0,vit:0,luck:0},unlocked:[],learned:{},cleared:0,floor:1,inDungeon:false,bossDead:false,enemy:null,weapon:{name:"Rusty Blade",rarity:"Common",damage:10,bonus:""},inventory:[],vault:[],vaultCapacity:1,log:["Welcome, adventurer. Choose a class to begin."],kills:0,floorKills:0,runGold:0,selectedVault:0,runSeed:1});
+function save(){try{localStorage.setItem("dungeonbound_save",JSON.stringify(state));$("saveState").textContent="Saved on device";}catch(e){$("saveState").textContent="Save unavailable";}}
+function load(){try{let s=JSON.parse(localStorage.getItem("dungeonbound_save"));if(s&&s.version===1)return {...fresh(),...s};}catch(e){}return fresh();}
+state=load();
+function say(t){state.log.unshift(t);state.log=state.log.slice(0,45);save();renderLog();}
+function rand(n){state.runSeed=(state.runSeed*1664525+1013904223)>>>0;return state.runSeed%n;}
+function pick(a){return a[rand(a.length)];}
+function rollRarity(){let n=rand(100),sum=0;for(let i=0;i<rarityWeight.length;i++){sum+=rarityWeight[i];if(n<sum)return rarities[i];}return "Common";}
+function stats(){let c=classes[state.className]||classes.Warrior,pass=state.learned;return {str:c.str+state.base.str,dex:c.dex+state.base.dex,int:c.int+state.base.int,vit:c.vit+state.base.vit,luck:state.base.luck,damage:Math.floor(state.weapon.damage*(1+0.12*(1-Math.pow(0.92,pass.focus||0)))),hp:100+(c.vit+state.base.vit)*8+Math.floor(30*(1-Math.pow(0.92,pass.vital||0))),crit:5+(c.dex+state.base.dex)*.7+8*(1-Math.pow(0.9,pass.fortune||0))};}
+function xpNeed(){return Math.floor(35+state.level*state.level*9);}
+function levelUp(){while(state.xp>=xpNeed()){state.xp-=xpNeed();state.level++;state.ap+=1;let offers=[];let pool=ABILITIES.filter(a=>!state.unlocked.includes(a.id));for(let i=0;i<3&&pool.length;i++){let ix=rand(pool.length);offers.push(pool.splice(ix,1)[0]);}if(!offers.length)offers=ABILITIES.slice(0,3);offers.forEach(a=>{if(!state.unlocked.includes(a.id))state.unlocked.push(a.id)});say("Level up! Level "+state.level+". Three abilities added to your learning pool: "+offers.map(a=>a.name).join(", ")+".");}}
+function makeEnemy(boss=false,elite=false){let f=state.floor,scale=1+f*.16;let names=boss?["Dungeon Warden","Crypt Matriarch","Abyss Knight","Fallen Colossus"]:["Cave Rat","Bone Scout","Mireling","Crypt Hound","Ash Cultist"];let mods=elite?["Regenerating","Armoured","Vampiric","Berserker","Explosive"]:[];return {name:(elite?pick(mods)+" ":"")+(boss?pick(names):pick(names)),boss,elite,maxHp:Math.floor((boss?95:38)*scale),hp:Math.floor((boss?95:38)*scale),damage:Math.floor((boss?17:8)*scale),armour:Math.floor(f*.45),mod:elite?mods[0]:""};}
+function startFloor(){if(!state.className){let c=prompt("Choose class: Warrior, Rogue or Mage","Warrior");if(!c)return;c=c[0].toUpperCase()+c.slice(1).toLowerCase();if(!classes[c])c="Warrior";state.className=c;say("You began as a "+c+".");}
+state.floor=+$("floorSelect").value||Math.min(state.cleared+1,100);state.inDungeon=true;state.bossDead=false;state.floorKills=0;state.hp=Math.min(state.hp,stats().hp);state.enemy=makeEnemy(false,rand(100)<Math.min(8+state.floor/3,25));say("Entered dungeon floor "+state.floor+".");spawnScene();save();render();}
+function spawnScene(){let boss=!state.bossDead&&state.floorKills>=4;state.enemy=makeEnemy(boss,!boss&&rand(100)<18);$("sceneIcon").textContent=state.enemy.boss?"👹":state.enemy.elite?"💀":"👾";$("sceneTitle").textContent=state.enemy.name;$("sceneDesc").textContent=state.enemy.boss?"A powerful guardian blocks the way.":state.enemy.elite?"An elite foe with a dangerous modifier!":"A hostile creature approaches.";render();}
+function attack(mult=1,ignore=0){if(!state.enemy||!state.inDungeon)return;let s=stats(),crit=rand(100)<s.crit;let dmg=Math.max(1,Math.floor(s.damage*mult*(crit?1.7:1))-Math.max(0,state.enemy.armour-ignore));state.enemy.hp-=dmg;say("You hit "+state.enemy.name+" for "+dmg+(crit?" critical damage!":"."));if(state.enemy.hp<=0){victory();return;}enemyTurn();}
+function useAbility(){let learned=Object.keys(state.learned).filter(id=>ABILITIES.find(a=>a.id===id&&a.type==="Active"));if(!learned.length){say("No active abilities learned yet. Spend an ability point on one below.");return;}let a=ABILITIES.find(x=>x.id===pick(learned));if(a.id==="guard"){let heal=Math.floor(stats().hp*.18);state.hp=Math.min(stats().hp,state.hp+heal);say("Iron Guard restores "+heal+" HP.");enemyTurn();}else if(a.id==="spark"){attack(1.2,Math.floor(state.floor*.7));}else{attack(1.6);}}
+function enemyTurn(){if(!state.enemy||state.enemy.hp<=0)return;let d=state.enemy.damage;if(state.enemy.mod==="Berserker"&&state.enemy.hp<state.enemy.maxHp/2)d=Math.floor(d*1.5);if(state.enemy.mod==="Vampiric")state.enemy.hp=Math.min(state.enemy.maxHp,state.enemy.hp+Math.floor(d*.4));state.hp-=d;say(state.enemy.name+" hits you for "+d+".");if(state.hp<=0)die();render();}
+function victory(){let e=state.enemy;state.kills++;if(!e.boss)state.floorKills++;let gain=Math.floor((e.boss?70:e.elite?30:14)*(1+state.floor*.08));state.xp+=gain;if(e.elite){state.ap+=1;say("Elite defeated! +1 ability point.");}if(e.boss){state.bossDead=true;state.cleared=Math.max(state.cleared,state.floor);let milestone=Math.floor(state.cleared/10)+1;if(state.cleared>=10&&state.cleared%10===0){let cap=Math.min(10,1+state.cleared/10);if(cap>state.vaultCapacity){state.vaultCapacity=cap;say("Milestone reward: permanent weapon vault capacity increased to "+cap+".");}}say("Boss defeated! Floor "+state.floor+" is permanently cleared. You may keep exploring or exit.");}else if(rand(100)<(e.elite?20:6)){let w=dropWeapon();state.inventory.push(w);say("Equipment found: "+w.name+" ("+w.rarity+").");}if(state.learned.second)state.hp=Math.min(stats().hp,state.hp+Math.floor(stats().hp*.025*(state.learned.second)));levelUp();state.hp=Math.min(stats().hp,state.hp);state.enemy=null;save();render();}
+function dropWeapon(){let r=rollRarity(),ix=rand(weaponNames.length),mult=1+rarities.indexOf(r)*.65;return {name:weaponNames[ix],rarity:r,damage:Math.floor((9+state.floor*1.25)*mult),bonus:pick(["+critical chance","+health","+armour","+luck",""]) };}
+function die(){say("You have fallen. Unvaulted equipment and run progress were lost. Cleared floors and vaulted weapons remain.");state.inDungeon=false;state.enemy=null;state.bossDead=false;state.hp=stats().hp;state.xp=0;state.ap=0;state.level=1;state.unlocked=[];state.learned={};state.inventory=[];state.weapon={name:"Rusty Blade",rarity:"Common",damage:10,bonus:""};state.kills=0;state.runGold=0;save();render();}
+function explore(){if(!state.inDungeon||state.enemy)return;if(!state.bossDead&&state.floorKills>=4){spawnScene();say("The floor guardian has appeared!");return;}let roll=rand(100);if(roll<12){let h=Math.floor(stats().hp*.25);state.hp=Math.min(stats().hp,state.hp+h);say("Healing shrine: restored "+h+" HP.");}else if(roll<20){state.hp=Math.max(1,state.hp-Math.floor(stats().hp*.12));state.ap+=1;say("Cursed altar: lost some HP but gained 1 ability point.");}else if(roll<26){let w=dropWeapon();state.inventory.push(w);say("A wandering merchant offers equipment: "+w.name+" ("+w.rarity+").");}else if(roll<36&&state.bossDead){let w=dropWeapon();state.inventory.push(w);say("You discover a treasure chest containing "+w.name+" ("+w.rarity+").");}else{spawnScene();say("You explore deeper and encounter an enemy.");}save();render();}
+function learn(id){if(state.ap<1)return;state.ap--;state.learned[id]=(state.learned[id]||0)+1;say("Learned/upgraded "+ABILITIES.find(a=>a.id===id).name+" to level "+state.learned[id]+".");state.hp=Math.min(stats().hp,state.hp);save();render();}
+function equip(i){let w=state.inventory[i];if(!w)return;state.inventory.splice(i,1);state.inventory.push(state.weapon);state.weapon=w;say("Equipped "+w.name+".");save();render();}
+function deposit(){if(state.vault.length>=state.vaultCapacity){say("Weapon vault is full.");return;}state.vault.push(state.weapon);state.weapon={name:"Rusty Blade",rarity:"Common",damage:10,bonus:""};say("Deposited weapon in the permanent vault.");save();render();}
+function retrieve(){let i=+$("vaultSelect")?.value;if(!state.vault[i])return;let old=state.weapon;state.weapon=state.vault.splice(i,1)[0];if(old.name!=="Rusty Blade")state.inventory.push(old);say("Retrieved "+state.weapon.name+" from the vault.");save();render();}
+function exitDungeon(){if(!state.inDungeon)return;state.inDungeon=false;state.enemy=null;state.hp=Math.max(1,state.hp);say("You exited floor "+state.floor+". Your current run inventory and character progress are retained.");save();render();}
+function renderLog(){$("log").innerHTML=state.log.map(x=>"<div>"+escapeHtml(x)+"</div>").join("");}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function render(){let s=stats();$("heroStats").innerHTML=[["HP",Math.max(0,state.hp)+"/"+s.hp],["Damage",s.damage],["Crit",s.crit.toFixed(1)+"%"],["Level",state.level]].map(x=>'<div class="stat"><b>'+x[1]+'</b><span>'+x[0]+'</span></div>').join("");$("xpText").textContent="XP "+state.xp+" / "+xpNeed();$("xpBar").style.width=Math.min(100,state.xp/xpNeed()*100)+"%";$("classText").textContent=state.className||"Choose class";$("floorLabel").textContent="Floor "+state.floor+" / 100";$("apText").textContent=state.ap;$("vaultText").textContent=state.vault.length+" / "+state.vaultCapacity;$("weaponText").textContent=state.weapon.name+" · "+state.weapon.rarity+" · "+state.weapon.damage+" dmg";$("inventory").innerHTML=state.inventory.length?state.inventory.map((w,i)=>'<div class="item"><strong>'+escapeHtml(w.name)+'</strong> · '+w.rarity+' · '+w.damage+' dmg '+escapeHtml(w.bonus)+' <button onclick="equip('+i+')">Equip</button></div>').join(""):"<span class='muted'>No equipment collected this run.</span>";$("abilityList").innerHTML=state.unlocked.length?state.unlocked.map(id=>{let a=ABILITIES.find(x=>x.id===id),lv=state.learned[id]||0;let bonus=a.type==="Passive"?" · diminishing returns":"";return '<div class="item"><b>'+a.name+'</b> <span class="tag">'+a.type+'</span><div>'+a.desc+bonus+'</div><div>Level '+lv+' <button '+(state.ap<1?'disabled':'')+' onclick="learn(&quot;'+id+'&quot;)">'+(lv?"Upgrade":"Learn")+' · 1 AP</button></div></div>'}).join(""):"<span class='muted'>Level up to unlock three ability options at a time.</span>";$("vaultList").innerHTML=state.vault.length?state.vault.map((w,i)=>'<div class="item">'+(i+1)+'. '+escapeHtml(w.name)+' · '+w.rarity+' · '+w.damage+' dmg</div>').join(""):"<span class='muted'>Vault is empty.</span>";$("vaultSelect").innerHTML=state.vault.map((w,i)=>'<option value="'+i+'">'+escapeHtml(w.name)+' · '+w.rarity+'</option>').join("")||'<option value="">Vault is empty</option>';$("floorSelect").innerHTML=Array.from({length:Math.max(1,state.cleared+1)},(_,i)=>'<option value="'+(i+1)+'">Floor '+(i+1)+'</option>').join("");$("floorSelect").value=String(Math.min(state.cleared+1,100));$("enterBtn").disabled=state.inDungeon;$("attackBtn").disabled=!state.enemy;$("abilityBtn").disabled=!state.enemy;$("exploreBtn").disabled=!state.inDungeon||!!state.enemy;$("exitBtn").disabled=!state.inDungeon;$("enemyArea").classList.toggle("hidden",!state.enemy);if(state.enemy){$("enemyName").textContent=state.enemy.name;$("enemyHpText").textContent=Math.max(0,state.enemy.hp)+" / "+state.enemy.maxHp;$("enemyHpBar").style.width=Math.max(0,state.enemy.hp/state.enemy.maxHp*100)+"%";}if(state.inDungeon&&!state.enemy){$("sceneIcon").textContent=state.bossDead?"🚪":"🕯️";$("sceneTitle").textContent=state.bossDead?"The boss chamber is clear":"The dungeon is quiet";$("sceneDesc").textContent=state.bossDead?"Explore for more rewards or exit safely.":"Explore to find encounters and treasure.";}renderLog();save();}
+$("enterBtn").onclick=startFloor;$("attackBtn").onclick=()=>attack();$("abilityBtn").onclick=useAbility;$("exploreBtn").onclick=explore;$("exitBtn").onclick=exitDungeon;$("depositBtn").onclick=deposit;$("retrieveBtn").onclick=retrieve;$("newRunBtn").onclick=()=>{if(confirm("Abandon this run? Unbanked inventory and progress will be lost."))die();};$("resetBtn").onclick=()=>{if(confirm("Delete all local game data? This cannot be undone.")){localStorage.removeItem("dungeonbound_save");state=fresh();render();}};
+render();
+if('serviceWorker' in navigator && (location.protocol==='https:' || location.hostname==='localhost')){navigator.serviceWorker.register('./sw.js').catch(()=>{});}
+</script>
+</body></html>
