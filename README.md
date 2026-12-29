@@ -1,37 +1,26 @@
-# Dungeonbound — Version 1 prototype
+# Dungeonbound — Rebuild Preview 0.2
 
-A free, original, browser-based turn-based dungeon RPG prototype.
-
-## Included
-- Single-player, turn-based combat
-- Three starting classes (Warrior, Rogue, Mage)
-- 100-floor progression structure
-- Boss clears persist; revisit cleared floors
-- Continue exploring after boss victory
-- Character levels and ability-point learning pool
-- Weapon drops, rarity tiers, equipment inventory
-- Deliberate permanent weapon vault deposits
-- Local autosave using browser storage
-- PWA service worker for offline caching when hosted over HTTPS
+A mobile-first, offline-first browser dungeon roguelite prototype. This is an original game inspired by broad turn-based roguelite conventions; it does not use Doomdepths code or assets.
 
 ## Run locally
-Open `index.html` in a modern browser for a basic test. Local-file mode may not support PWA installation/offline service-worker caching.
+Open `index.html` in a modern browser. For service-worker/offline testing, serve the folder over HTTPS or localhost. GitHub Pages provides HTTPS automatically.
 
-## Free online hosting + offline use
-1. Create a free GitHub account (if needed).
-2. Create a **public** repository, e.g. `dungeonbound`.
-3. Upload `index.html`, `manifest.json`, and `sw.js` to the repository root.
-4. In repository Settings → Pages, deploy from the `main` branch / root.
-5. Open the HTTPS GitHub Pages URL in Safari on iPhone.
-6. Use Share → Add to Home Screen. Open it once while online so the app assets are cached.
-7. After that, the game shell and included assets can load offline.
+## Publish free with GitHub Pages
+Upload the contents of this folder (not the ZIP) to the root of a public GitHub repository. In Settings → Pages, choose Deploy from a branch, `main`, `/(root)`, then Save.
 
-Cloud save is not included yet. This first test build saves locally on the device. Optional cloud backup can be added later using a free-tier backend, but free tiers have quotas and may change; no paid service is required for this local/offline prototype.
+## Included in this preview
+- Responsive mobile/desktop game interface with pixel-art dungeon scene.
+- Turn-based attacks, active abilities, healing potions, enemies, elites and a floor guardian.
+- 100-floor progression model; each floor has a guardian. Cleared floors remain cleared.
+- After defeating a guardian, stay to farm or descend. Revisit previously cleared floors.
+- Random weapon loot with five rarity tiers.
+- Ability discovery, Ability Points, learning/upgrading abilities and attribute allocation.
+- Weapon vault: starts with one slot and gains one slot at each cleared 10-floor milestone (up to 10).
+- Local autosave and service-worker caching for offline launch after the first successful online visit.
 
-## Current prototype limitations
-This is a mechanics test, not a balanced or content-complete release. It uses emoji placeholders rather than finished pixel sprites. Combat, loot tables, ability balance, class bonuses and progression numbers are temporary. The prototype's 100-floor structure is present, but enemy and item variety is intentionally small.
-
-## Notes
-- Progress is stored in browser local storage. Clearing Safari website data can erase local progress.
-- Do not rely on this prototype for permanent saves until cloud backup/export is added.
-- The code and content are newly written and do not include Doomdepths assets or source code.
+## Important limitations
+- This is a playable systems/UI preview, not a finished 100-floor content release. Enemy variety, balancing, sound, animation, maps, events and item affixes need substantial expansion.
+- Saves are local to the browser/device. Cloud backup and cross-device sync are not implemented.
+- Browser storage can be erased by clearing website data. Export/import backup is a planned improvement.
+- The included generated scene is decorative battle art; individual combat sprites and animated effects are not yet separated into reusable assets.
+- The prototype uses no paid services. Google Fonts is optional online typography; the game remains readable with system fallback fonts.
