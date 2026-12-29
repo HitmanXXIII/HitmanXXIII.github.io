@@ -1,1 +1,8 @@
-{"name":"Dungeonbound","short_name":"Dungeonbound","start_url":"./","display":"standalone","background_color":"#0c0b13","theme_color":"#11101b","orientation":"portrait","icons":[]}
+{
+  "name": "Dungeonbound",
+  "short_name": "Dungeonbound",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#101219",
+  "theme_color": "#11131a"
+}
