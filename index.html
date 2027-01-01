@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#17131e">
+<title>Dungeonbound · Test expedition</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="brand"><span class="sigil">✧</span><div><small>EXPEDITION ARCHIVE</small><h1>Dungeonbound</h1></div></div><div class="build">TEST BUILD 0.1</div></header>
+<main>
+<section class="left">
+<div class="frame arena"><div class="arenahead"><div><small>LOCATION</small><h2 id="location"></h2></div><div id="room" class="badge"></div></div>
+<canvas id="scene" width="480" height="220" aria-label="Animated dungeon encounter"></canvas>
+<div id="targets" class="targets"></div></div>
+<div class="frame action"><div class="sectionhead"><h2>Combat</h2><span id="turn"></span></div><div id="actions" class="actions"></div><div id="decision"></div></div>
+<div class="frame logbox"><h2>Battle record</h2><div id="log" role="log"></div></div>
+</section>
+<aside>
+<div class="frame"><div class="sectionhead"><h2>Adventurer</h2><span id="level" class="badge"></span></div>
+<div class="vitals"><label id="hpLabel"></label><div class="bar"><i id="hp"></i></div><label id="manaLabel"></label><div class="bar mana"><i id="mana"></i></div><label id="xpLabel"></label><div class="bar xp"><i id="xp"></i></div></div>
+<div id="classes" class="classes"></div></div>
+<div class="frame"><h2>Equipment</h2><div id="equipment"></div><h3>Pack</h3><div id="inventory"></div></div>
+</aside>
+</main>
+<footer><span>Local autosave · Provisional combat rules</span><div><button id="saveOut">Export save</button><label class="file">Import save<input id="saveIn" type="file" accept=".json,application/json"></label><button id="reset">New run</button></div></footer>
+<script type="module" src="src/main.js"></script>
+</body></html>
